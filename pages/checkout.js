@@ -9,6 +9,8 @@ export default function Checkout() {
   const [paymentImage, setPaymentImage] = useState(null);
   const [preview, setPreview] = useState(null);
   const [customer, setCustomer] = useState(null);
+//in checkout cutomer need to have
+//serCustomer mean customer account
 
   useEffect(() => {
     const savedCart = JSON.parse(localStorage.getItem("cart")) || [];
@@ -19,9 +21,11 @@ export default function Checkout() {
       router.push("/customer-login");
       return;
     }
+// if customer want to checkout he/she need to have account
 
     setCustomer(savedCustomer);
     setCart(savedCart);
+// mean get cart+customerorder form localstorage(in our mechine)
 
     const totalPrice = savedCart.reduce(
       (sum, item) => sum + Number(item.price),
@@ -29,6 +33,7 @@ export default function Checkout() {
     );
     setTotal(totalPrice);
   }, []);
+// calculate total amount total*price
 
   // ✅ FIXED FUNCTION ONLY
   const handleConfirm = async () => {
@@ -36,6 +41,7 @@ export default function Checkout() {
       alert("Please upload payment slip");
       return;
     }
+//check the customer upload payment ss or not
 
     const formData = new FormData();
     formData.append("file", paymentImage);
@@ -47,6 +53,7 @@ export default function Checkout() {
       method: "POST",
       body: formData,
     });
+// sent order+payment ss to our server (database)
 
     const data = await res.json();
 
@@ -56,6 +63,7 @@ export default function Checkout() {
     localStorage.removeItem("cart");
     router.push("/homepage");
   };
+// after customer order clear the cart so he/she can order again
 
   return (
     <div
@@ -98,7 +106,7 @@ export default function Checkout() {
             }}
           />
         </div>
-
+      
         <p style={{ color: "#94a3b8", marginBottom: "10px" }}>
           Scan QR and upload your payment slip
         </p>

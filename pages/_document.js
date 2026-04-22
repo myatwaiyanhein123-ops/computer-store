@@ -1,3 +1,5 @@
+//This page control html design in our website page. 
+// <Html lang="en"> mean in English form 
 import { Html, Head, Main, NextScript } from "next/document";
 
 export default function Document() {

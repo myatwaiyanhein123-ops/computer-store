@@ -1,25 +1,45 @@
+// ==============================
+// 📊 ADMIN REPORT PAGE
+// ==============================
+// This page:
+// - Fetches all orders from backend
+// - Displays orders in table
+// - Shows payment image (proof)
+// - Allows update status + delete
+// - Export report as PDF
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 
 export default function AdminReport() {
-  const [orders, setOrders] = useState([]);
-  const [selectedImage, setSelectedImage] = useState(null);
-  const [search, setSearch] = useState("");
-  const router = useRouter();
 
+  // ==============================
+  // 🧠 STATE (store data in React)
+  // ==============================
+  const [orders, setOrders] = useState([]);           // store all orders
+  const [selectedImage, setSelectedImage] = useState(null); // for image preview popup
+  const [search, setSearch] = useState("");           // search customer
+  const router = useRouter();                         // navigation
+
+  // ==============================
+  // 🔄 FETCH ORDERS FROM BACKEND
+  // ==============================
   const fetchOrders = () => {
     fetch("/api/orders")
       .then((res) => res.json())
-      .then((data) => setOrders(data.reverse()));
+      .then((data) => setOrders(data.reverse())); // latest first
   };
 
+  // run once when page loads
   useEffect(() => {
     fetchOrders();
   }, []);
 
-  // ✅ UPDATE STATUS + SEND NOTIFICATION
+  // ==============================
+  // ✅ UPDATE ORDER STATUS
+  // ==============================
   const updateStatus = async (order, newStatus) => {
     await fetch("/api/orders", {
       method: "PUT",
@@ -27,7 +47,7 @@ export default function AdminReport() {
       body: JSON.stringify({ id: order.id, status: newStatus }),
     });
 
-    // 🔔 SEND NOTIFICATION WHEN DONE
+    // 🔔 send notification when done
     if (newStatus === "done") {
       const itemsText = order.items
         ?.map((i) => `${i.name} x${i.quantity}`)
@@ -38,16 +58,17 @@ export default function AdminReport() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           userId: order.user_id || 1,
-          message: `✅ Your order #${order.id} is CONFIRMED!
-Items: ${itemsText}`,
+          message: `✅ Your order #${order.id} is CONFIRMED!\nItems: ${itemsText}`,
         }),
       });
     }
 
-    fetchOrders();
+    fetchOrders(); // refresh data
   };
 
-  // ❌ CANCEL ORDER + SEND NOTIFICATION
+  // ==============================
+  // ❌ DELETE ORDER
+  // ==============================
   const deleteOrder = async (order) => {
     if (!window.confirm("Are you sure you want to cancel this order?")) return;
 
@@ -55,17 +76,17 @@ Items: ${itemsText}`,
       ?.map((i) => `${i.name} x${i.quantity}`)
       .join(", ");
 
-    // 🔔 SEND NOTIFICATION
+    // 🔔 send cancel notification
     await fetch("/api/notifications", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         userId: order.user_id || 1,
-        message: `❌ Your order #${order.id} has been CANCELLED
-Items: ${itemsText}`,
+        message: `❌ Your order #${order.id} has been CANCELLED\nItems: ${itemsText}`,
       }),
     });
 
+    // delete from DB
     await fetch("/api/orders", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
@@ -75,7 +96,9 @@ Items: ${itemsText}`,
     fetchOrders();
   };
 
-  // 📄 PDF EXPORT
+  // ==============================
+  // 📄 EXPORT PDF REPORT
+  // ==============================
   const exportToPDF = () => {
     const doc = new jsPDF();
 
@@ -107,12 +130,18 @@ Items: ${itemsText}`,
     doc.save("orders_report.pdf");
   };
 
+  // ==============================
+  // 💰 CALCULATE TOTAL REVENUE
+  // ==============================
   const totalRevenue = orders.reduce((sum, o) => sum + Number(o.total), 0);
 
+  // ==============================
+  // 🎨 UI
+  // ==============================
   return (
     <div style={{ background: "#0f172a", minHeight: "100vh", padding: "20px", color: "white" }}>
 
-      {/* BACK */}
+      {/* 🔙 BACK BUTTON */}
       <button
         onClick={() => router.push("/admin")}
         style={{
@@ -121,7 +150,6 @@ Items: ${itemsText}`,
           top: "20px",
           padding: "10px",
           background: "#38bdf8",
-          border: "none",
           borderRadius: "8px",
           color: "white",
           cursor: "pointer",
@@ -130,7 +158,7 @@ Items: ${itemsText}`,
         ⬅ Back
       </button>
 
-      {/* PDF */}
+      {/* 📄 EXPORT PDF */}
       <button
         onClick={exportToPDF}
         style={{
@@ -139,7 +167,6 @@ Items: ${itemsText}`,
           top: "20px",
           padding: "10px 20px",
           background: "#ef4444",
-          border: "none",
           borderRadius: "8px",
           color: "white",
           cursor: "pointer",
@@ -188,17 +215,36 @@ Items: ${itemsText}`,
         <tbody>
           {orders
             .filter((o) =>
-              (o.customer_name || "")
-                .toLowerCase()
-                .includes(search.toLowerCase())
+              (o.customer_name || "").toLowerCase().includes(search.toLowerCase())
             )
             .map((o) => (
               <tr key={o.id} style={{ textAlign: "center", borderBottom: "1px solid #334155" }}>
+                
+                {/* ORDER ID */}
                 <td>{o.id}</td>
 
+                {/* CUSTOMER + ITEMS */}
                 <td>
                   <b>{o.customer_name || "Unknown"}</b>
-                  <div style={{ fontSize: "12px", color: "#94a3b8" }}>
+
+                  {/* 🖼 PAYMENT IMAGE (FIXED POSITION) */}
+                  {o.paymentImage && (
+                    <div style={{ marginTop: "8px" }}>
+                      <img
+                        src={o.paymentImage}
+                        style={{
+                          width: "60px",
+                          cursor: "pointer",
+                          display: "block",
+                          borderRadius: "6px"
+                        }}
+                        onClick={() => setSelectedImage(o.paymentImage)}
+                      />
+                    </div>
+                  )}
+
+                  {/* ITEMS LIST */}
+                  <div style={{ fontSize: "12px", color: "#94a3b8", marginTop: "6px" }}>
                     {o.items?.map((item, i) => (
                       <div key={i}>
                         - {item.name} × {item.quantity}
@@ -207,8 +253,10 @@ Items: ${itemsText}`,
                   </div>
                 </td>
 
+                {/* TOTAL */}
                 <td>฿ {Number(o.total).toLocaleString()}</td>
 
+                {/* STATUS */}
                 <td>
                   <select
                     value={o.status}
@@ -219,12 +267,12 @@ Items: ${itemsText}`,
                   </select>
                 </td>
 
+                {/* ACTION */}
                 <td>
                   <button
                     onClick={() => deleteOrder(o)}
                     style={{
                       background: "#ef4444",
-                      border: "none",
                       padding: "6px 12px",
                       borderRadius: "6px",
                       color: "white",
@@ -235,12 +283,13 @@ Items: ${itemsText}`,
                     Cancel
                   </button>
                 </td>
+
               </tr>
             ))}
         </tbody>
       </table>
 
-      {/* IMAGE PREVIEW */}
+      {/* 🔍 IMAGE PREVIEW MODAL */}
       {selectedImage && (
         <div
           onClick={() => setSelectedImage(null)}

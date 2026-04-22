@@ -4,6 +4,8 @@ import { useRouter } from "next/router";
 export default function Login() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+
+  //store user input 
   const router = useRouter();
 
   const handleLogin = async () => {
@@ -11,6 +13,7 @@ export default function Login() {
       alert("Please fill all fields");
       return;
     }
+// run the program and check the username and password is empty or not if emput show message
 
     const res = await fetch("/api/login", {
       method: "POST",
@@ -19,21 +22,26 @@ export default function Login() {
       },
       body: JSON.stringify({ username, password }),
     });
+// send login data to backend(database) and POST request authentication
 
     const data = await res.json();
 
     if (data.success) {
       localStorage.setItem("user", JSON.stringify(data.user));
+// stringify mean can store login info in website local
 
       if (data.user.role === "admin") {
         router.push("/admin");
       } else {
         router.push("/homepage");
       }
+  //if login info is admin go to admin page if customer info go to homepage
+
     } else {
       alert("Login failed");
     }
   };
+// if login info wrong some message
 
   return (
     <div style={container}>

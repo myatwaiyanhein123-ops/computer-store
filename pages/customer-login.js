@@ -4,6 +4,7 @@ import { useRouter } from "next/router";
 export default function CustomerLogin() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+// user input username and password
 
   const router = useRouter();
 
@@ -12,6 +13,7 @@ export default function CustomerLogin() {
       alert("Please enter email and password");
       return;
     }
+// check email and password empyt
 
     const res = await fetch("/api/customer/login", {
       method: "POST",
@@ -20,6 +22,8 @@ export default function CustomerLogin() {
       },
       body: JSON.stringify({ email, password }),
     });
+// send email+password to backend page 
+// method post mean login request form our backend
 
     const data = await res.json();
 
@@ -30,6 +34,8 @@ export default function CustomerLogin() {
       alert(data.message);
     }
   };
+//mean backend will reture it correct eamil and password login successful
+//stringify mean we can save our account in web broswer the customer can decide to save or not
 
   return (
     <div

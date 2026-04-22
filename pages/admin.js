@@ -1,10 +1,10 @@
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/router";
 
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [preview, setPreview] = useState(null);
-
   const [form, setForm] = useState({
     id: null,
     name: "",
@@ -13,7 +13,8 @@ export default function Home() {
     category: "",
     image: ""
   });
-
+// useRouter navigate between pages
+//setPreview ka image ko view tar ss
   const router = useRouter();
 
   const fetchProducts = async () => {
@@ -21,10 +22,12 @@ export default function Home() {
     const data = await res.json();
     setProducts(data);
   };
+// Api (product ko call) and then save to product
 
   useEffect(() => {
     fetchProducts();
   }, []);
+// run the fetchProducts (fucntion)
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -33,8 +36,9 @@ export default function Home() {
   const handleFile = async (e) => {
     const file = e.target.files[0];
     if (!file) return;
-
     setPreview(URL.createObjectURL(file));
+// handleFile mean selete file form our phone or any device
+// setPreview ka image ko a yin see ya upload ma thin khin
 
     const formData = new FormData();
     formData.append("file", file);
@@ -43,6 +47,7 @@ export default function Home() {
       method: "POST",
       body: formData
     });
+// send the file to server(database)
 
     const data = await res.json();
 
@@ -78,12 +83,14 @@ export default function Home() {
     resetForm();
     fetchProducts();
   };
+// put and post new it for crete new data or update the data
 
   const handleEdit = (p) => {
     setForm(p);
     setPreview(p.image);
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
+// setForm and setPreview mean clear the form after upload the data becasue to be ready to upload the new file
 
   const handleDelete = async (id) => {
     if (!confirm("Are you sure?")) return;
@@ -96,7 +103,7 @@ export default function Home() {
 
     fetchProducts();
   };
-
+// handleDelete mean delete data form server
   return (
     <div style={styles.container}>
       <h1 style={styles.title}>🛒 Ko Hein And Brathar Computer Part Store</h1>

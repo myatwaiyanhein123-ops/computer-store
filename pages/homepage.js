@@ -5,10 +5,12 @@ export default function Homepage() {
   const [products, setProducts] = useState([]);
   const [cart, setCart] = useState([]);
   const [customer, setCustomer] = useState(null);
+//get product form api/card/cutomerinfo
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("All");
   const [showAbout, setShowAbout] = useState(false);
+//seach data by dropdown category
 
   const [notification, setNotification] = useState("");
 
@@ -22,18 +24,25 @@ export default function Homepage() {
     fetch("/api/product")
       .then((res) => res.json())
       .then((data) => setProducts(data));
+// get product form backend database
 
     const savedCart = JSON.parse(localStorage.getItem("cart")) || [];
     setCart(savedCart);
 
+// load the customer card form local store(browser)
+
     const savedCustomer = JSON.parse(localStorage.getItem("customer"));
+// get customer name form login
+
     if (savedCustomer) {
       setCustomer(savedCustomer);
-
-      // 🔔 fetch notifications
-      fetch(`/api/notifications?userId=${savedCustomer.id}`)
-        .then((res) => res.json())
-        .then((data) => setNotifications(data));
+fetch(`/api/notifications?userId=${savedCustomer.id}`)
+  .then((res) => {
+    if (!res.ok) return [];
+    return res.json();
+  })
+  .then((data) => setNotifications(data))
+  .catch(() => setNotifications([]));
     }
   }, []);
 
@@ -45,6 +54,9 @@ export default function Homepage() {
     setNotification(`${product.name} added to cart`);
     setTimeout(() => setNotification(""), 3000);
   };
+// add item to cart
+// and then save to local storage
+// send noti too what customer just added to their card
 
   const removeFromCart = (index) => {
     const newCart = [...cart];
@@ -52,6 +64,8 @@ export default function Homepage() {
     setCart(newCart);
     localStorage.setItem("cart", JSON.stringify(newCart));
   };
+// remove the item in cart if the customer dont want to buy anymore
+// index 1 mean they need to remove 1 by 1 cant remove it all at the same time
 
   const handleCheckout = () => {
     const customer = JSON.parse(localStorage.getItem("customer"));
@@ -61,17 +75,21 @@ export default function Homepage() {
       router.push("/customer-login");
       return;
     }
+// eheck the customer login or not if not they need to login
 
     if (cart.length === 0) {
       alert("Cart is empty");
       return;
     }
+// check the cart is empty 
 
     localStorage.setItem("cart", JSON.stringify(cart));
     router.push("/checkout");
   };
+// after put item in the cart push ot checkout page
 
   const total = cart.reduce((sum, item) => sum + Number(item.price), 0);
+// sum all the total pirce
 
   return (
     <div style={{ background: "#0f172a", minHeight: "100vh", padding: "20px", color: "white" }}>
@@ -96,7 +114,7 @@ export default function Homepage() {
 
       {/* 🔔 BELL ICON */}
       {customer && (
-        <div style={{ position: "absolute", top: "20px", right: "20px" }}>
+        <div style={{ position: "absolute", top: "20px", left: "20px" }}>
           <div
             onClick={() => setShowBell(!showBell)}
             style={{
@@ -175,6 +193,8 @@ export default function Homepage() {
               Logout
             </button>
           </>
+        //at top show the customer name if they login if not show nothing
+
         ) : (
           <>
             <button onClick={() => router.push("/login")} style={btn("#f59e0b")}>Admin</button>
@@ -190,7 +210,7 @@ export default function Homepage() {
 
       <div style={{ display: "flex", gap: "20px" }}>
 
-        {/* LEFT */}
+        {/* LEFT Search bar*/}
         <div style={{ flex: 3 }}>
 
           <div style={{ display: "flex", gap: "10px", marginBottom: "20px" }}>
@@ -213,7 +233,7 @@ export default function Homepage() {
               <option value="Accessories">Accessories</option>
             </select>
           </div>
-
+          
           <div style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
@@ -240,7 +260,7 @@ export default function Homepage() {
           </div>
         </div>
 
-        {/* CART */}
+        {/* CART Design */}
         <div style={cartBox}>
           <h3>🛒 Cart ({cart.length})</h3>
 
@@ -262,7 +282,7 @@ export default function Homepage() {
         </div>
       </div>
 
-      {/* ABOUT */}
+      {/* ABOUT US */}
       {showAbout && (
         <div style={modalBg}>
           <div style={modalBox}>

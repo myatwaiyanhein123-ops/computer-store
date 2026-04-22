@@ -5,14 +5,17 @@ export default function Register() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+// store user input in form
 
   const router = useRouter();
+// use for chagen the source after customer register account
 
   const handleRegister = async () => {
     if (!name || !email || !password) {
       alert("Please fill all fields");
       return;
     }
+// run the program and check the name/email/password are empty or not
 
     const res = await fetch("/api/customer/register", {
       method: "POST",
@@ -21,16 +24,21 @@ export default function Register() {
       },
       body: JSON.stringify({ name, email, password }),
     });
+//POST create new user account in our database and send the infomation to the backend
 
     const data = await res.json();
+// and then wait for the respone after create the account
 
     if (data.customer) {
       localStorage.setItem("customer", JSON.stringify(data.customer));
       router.push("/homepage");
+// if account create successful route to the homepage
+
     } else {
       alert(data.message);
     }
   };
+// if fail show message
 
   return (
     <div

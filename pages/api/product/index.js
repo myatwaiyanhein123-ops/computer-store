@@ -1,3 +1,5 @@
+//his API manages products db,GRUP operation
+
 import db from "../../../lib/db";
 import fs from "fs";
 import path from "path";
@@ -22,19 +24,19 @@ export default async function handler(req, res) {
       return res.status(200).json({ message: "Added!" });
     }
 
-    // UPDATE + DELETE OLD IMAGE 🔥
+    // UPDATE + DELETE 
     if (req.method === "PUT") {
       const { id, name, price, stock, category, image } = req.body;
 
-      // get old image
+    
       const [rows] = await db.query(
         "SELECT image FROM products WHERE id = ?",
         [id]
       );
 
       const oldImage = rows[0]?.image;
-
-      // delete old file if changed
+        // get old image
+     
       if (oldImage && oldImage !== image) {
         const filePath = path.join(
           process.cwd(),
@@ -45,6 +47,7 @@ export default async function handler(req, res) {
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }
+        //delete old iamge
       }
 
       await db.query(
@@ -54,12 +57,13 @@ export default async function handler(req, res) {
 
       return res.status(200).json({ message: "Updated!" });
     }
+    //update product
 
     // DELETE
     if (req.method === "DELETE") {
       const { id } = req.body;
 
-      // also delete image
+    
       const [rows] = await db.query(
         "SELECT image FROM products WHERE id = ?",
         [id]
@@ -77,6 +81,7 @@ export default async function handler(req, res) {
         if (fs.existsSync(filePath)) {
           fs.unlinkSync(filePath);
         }
+        // also delete image form our upblic/updata data
       }
 
       await db.query("DELETE FROM products WHERE id = ?", [id]);
